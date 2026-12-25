@@ -8,4 +8,10 @@ __pycache__/
 build/
 dist/
 /models/
-reports/
+/reports/*
+!/reports/results.md
+!/reports/results.csv
+!/reports/figures/
+/reports/figures/*
+!/reports/figures/*.png
+

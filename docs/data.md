@@ -4,7 +4,7 @@ The source is the Kaggle dataset [One of the Biggest Brazilian Cancers Center](h
 
 There is no patient or encounter identifier in the file. Each row is treated as one independent encounter, but multiple rows may come from the same patient. Patient-level separation cannot be verified, and performance may be optimistic. The file also lacks absolute timestamps and a documented outcome horizon.
 
-The publisher already standardised the values, including time gaps; they are not in clinical units. Any additional scaling must be fitted on the training partition alone and applied unchanged to validation and test. No scaling is fitted here.
+The publisher already standardised the values, including time gaps; they are not in clinical units. Any additional scaling must be fitted on the training partition alone and applied unchanged to validation and test. Logistic regression, KNN, and neural models fit their additional scaling on training data only.
 
 A check of the downloaded file found two duplicate predictor rows, both with matching outcomes. A naive seed-42 stratified split places one duplicated row in both train and test. The split removes duplicate predictor rows first and rejects conflicting outcomes for identical predictors, then stratifies 70/15/15 with seed 42. `duplicate_overlap` checks for shared predictor rows across each pair of splits. This does not detect different windows from the same patient.
 
