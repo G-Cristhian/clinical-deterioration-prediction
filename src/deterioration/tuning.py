@@ -1,5 +1,7 @@
 """Validation-only hyperparameter search and independent seeded refits."""
 
+import inspect
+
 import numpy as np
 import optuna
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -15,6 +17,9 @@ NAMES = ("logistic_regression", "gradient_boosting", "mlp", "gru")
 def build_model(name, params, seed, epochs=35):
     """Construct an estimator from a selected parameter dictionary."""
     if name == "logistic_regression":
+        params = params.copy()
+        if "alpha" in inspect.signature(LogisticRegression).parameters and "C" in params:
+            params["alpha"] = 1 / params.pop("C")
         return make_pipeline(StandardScaler(), LogisticRegression(
             **params, random_state=seed, max_iter=2000))
     if name == "gradient_boosting":

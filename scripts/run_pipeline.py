@@ -7,6 +7,7 @@ from pathlib import Path
 import optuna
 from threadpoolctl import threadpool_limits
 
+from deterioration.calibration import SigmoidCalibrator
 from deterioration.data import load_data
 from deterioration.experiments import run_baselines
 from deterioration.features import feature_sets
@@ -38,7 +39,8 @@ def main():
             selected[name] = {"params": params, "validation_roc_auc": validation[name]}
             fitted, metrics[name] = seed_runs(name, params, train, y_train, val, y_val,
                                               test, y_test, epochs=epochs)
-            models[name] = fitted[0]
+            models[name] = (SigmoidCalibrator(fitted[0], val, y_val)
+                            if name in ("mlp", "gru") else fitted[0])
         (output / "tuning.json").write_text(json.dumps(selected, indent=2) + "\n")
         print("Evaluating and drawing figures", flush=True)
         evaluate_models(models, metrics, validation, val, y_val, test, y_test, output)

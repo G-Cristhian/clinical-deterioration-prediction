@@ -46,6 +46,10 @@ def evaluate_models(models, seed_metrics, validation_auc, val, y_val, test, y_te
                "brier": curve["brier"], "seed_roc_mean": runs[:, 0].mean(),
                "seed_roc_std": runs[:, 0].std(), "seed_pr_mean": runs[:, 1].mean(),
                "seed_pr_std": runs[:, 1].std(), "threshold": threshold}
+        if name in ("mlp", "gru"):
+            raw_scores = model.model.predict_proba(test)[:, 1]
+            row["uncalibrated_brier"] = calibration(y_test, raw_scores)["brier"]
+            row["uncalibrated_roc_auc"] = roc_auc_score(y_test, raw_scores)
         row.update(threshold_metrics(y_test, scores, threshold))
         rows.append(row)
     comparisons = []
@@ -74,6 +78,15 @@ def evaluate_models(models, seed_metrics, validation_auc, val, y_val, test, y_te
                      f"{r['seed_pr_mean']:.3f} ± {r['seed_pr_std']:.3f} | {r['threshold']:.3f} | "
                      f"{r['recall']:.3f} | {r['precision']:.3f} | {r['specificity']:.3f} | "
                      f"{r['f1']:.3f} |")
+    lines += ["", ("Neural probabilities use a sigmoid fitted on validation predictions. "
+              "The constrained positive slope preserves ranking; the uncalibrated and calibrated "
+              "test scores are shown below."), "",
+              "| Model | Brier before | Brier after | ROC-AUC before | ROC-AUC after |",
+              "|---|---:|---:|---:|---:|"]
+    for r in rows:
+        if "uncalibrated_brier" in r:
+            lines.append(f"| {r['model']} | {r['uncalibrated_brier']:.3f} | {r['brier']:.3f} | "
+                         f"{r['uncalibrated_roc_auc']:.3f} | {r['roc_auc']:.3f} |")
     lines += ["", ("Thresholds are the highest validation scores achieving at least 0.80 recall; "
               "the remaining threshold metrics are measured on test."), "", "## Paired ROC-AUC comparisons", "",
               "Differences are first model minus second; p-values are two-sided paired bootstrap estimates.", "",
@@ -99,11 +112,13 @@ def evaluate_models(models, seed_metrics, validation_auc, val, y_val, test, y_te
     fig.tight_layout()
     fig.savefig(figures / "roc_pr.png", dpi=120)
     plt.close(fig)
-    curve = calibration(y_test, predictions[order[0]])
     fig, ax = plt.subplots(figsize=(5, 4))
     ax.plot([0, 1], [0, 1], "--", color="grey")
-    ax.plot(curve["mean_predicted"], curve["fraction_positive"], marker="o")
-    ax.set(xlabel="Mean predicted probability", ylabel="Observed fraction", title=order[0])
+    for name in order[:3]:
+        curve = calibration(y_test, predictions[name])
+        ax.plot(curve["mean_predicted"], curve["fraction_positive"], marker="o", label=name)
+    ax.set(xlabel="Mean predicted probability", ylabel="Observed fraction", title="Calibration")
+    ax.legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(figures / "calibration.png", dpi=120)
     plt.close(fig)
