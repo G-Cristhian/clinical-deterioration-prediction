@@ -1,4 +1,4 @@
-.PHONY: setup data test lint run
+.PHONY: setup data test lint run run-fast
 
 setup:
 	@if ! python3 -m venv .venv; then \
@@ -21,4 +21,7 @@ lint:
 	.venv/bin/ruff check .
 
 run:
-	.venv/bin/python scripts/run_baselines.py
+	.venv/bin/python scripts/run_pipeline.py
+
+run-fast:
+	.venv/bin/python scripts/run_pipeline.py --fast
