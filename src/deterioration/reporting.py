@@ -107,7 +107,10 @@ def evaluate_models(models, seed_metrics, validation_auc, val, y_val, test, y_te
     fig.tight_layout()
     fig.savefig(figures / "calibration.png", dpi=120)
     plt.close(fig)
-    _permutation_plot(models[order[0]], test, y_test, figures / "shap_top15.png")
+    if order[0] == "gradient_boosting":
+        _tree_shap_plot(models[order[0]], test, figures / "shap_top15.png")
+    else:
+        _permutation_plot(models[order[0]], test, y_test, figures / "shap_top15.png")
     return table
 
 
@@ -124,6 +127,21 @@ def _permutation_plot(model, test, labels, path):
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.barh(np.array(test.columns)[top], np.array(values)[top])
     ax.set(xlabel="Decrease in test ROC-AUC", title="Permutation importance (one shuffle)")
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
+def _tree_shap_plot(model, test, path):
+    """Plot mean absolute TreeExplainer values for the selected tree model."""
+    import shap
+
+    values = np.asarray(shap.TreeExplainer(model).shap_values(test))
+    importance = np.abs(values).mean(axis=0)
+    top = np.argsort(importance)[-15:]
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.barh(np.array(test.columns)[top], importance[top])
+    ax.set(xlabel="Mean absolute SHAP value (log-odds)", title="Tree feature importance")
     fig.tight_layout()
     fig.savefig(path, dpi=120)
     plt.close(fig)

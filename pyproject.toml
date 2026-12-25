@@ -7,7 +7,7 @@ name = "deterioration"
 version = "0.1.0"
 description = "Clinical deterioration prediction from vital-sign windows"
 requires-python = ">=3.10"
-dependencies = ["numpy", "pandas", "scikit-learn", "kagglehub", "optuna", "matplotlib"]
+dependencies = ["numpy", "pandas", "scikit-learn", "kagglehub", "optuna", "matplotlib", "shap"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
