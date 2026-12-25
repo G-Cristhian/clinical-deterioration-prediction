@@ -21,4 +21,4 @@ lint:
 	.venv/bin/ruff check .
 
 run:
-	@echo 'Pipeline is not implemented yet.'
+	.venv/bin/python scripts/run_baselines.py
